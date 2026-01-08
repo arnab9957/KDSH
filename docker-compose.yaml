@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  narrative-consistency:
+    build: .
+    container_name: narrative_consistency_app
+    env_file:
+      - .env
+    volumes:
+      # Mount current directory to /app for real-time code updates
+      - .:/app
+    # Keep the container running or run the test script
+    command: python main.py --test
+    # For interactive use, uncomment the following:
+    # stdin_open: true
+    # tty: true
+    # command: /bin/bash

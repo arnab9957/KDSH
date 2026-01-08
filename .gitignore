@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.log
+
+# Virtual Environments
+env/
+venv/
+.venv/
+pw-env/
+
+# Environment Variables
+.env
+
+# IDEs
+.vscode/
+.idea/
+
+# Project Specific
+cache/
+submission.csv
+data/*.txt
+# We usually keep the structure but ignore large data. 
+# Assuming csvs are small enough to be tracked or ignored based on preference. 
+# Ignoring them is safer for data privacy/size.
+data/*.csv
+*.pdf
+
+# Docker
+.dockerignore
