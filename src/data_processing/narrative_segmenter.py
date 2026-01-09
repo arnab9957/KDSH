@@ -1,26 +1,14 @@
 import re
 from typing import List, Dict
 
-def segment_narrative(narrative_text: str, target_chunk_size: int = 1500) -> List[Dict]:
-    """
-    Segment narrative by chapters first, then by paragraphs within chapters.
-    
-    Args:
-        narrative_text: Full novel text
-        target_chunk_size: Target number of tokens per chunk (approximate)
-    
-    Returns:
-        List of {"segment_id", "chapter", "text", "tokens"}
-    """
-    
-    # Step 1: Detect and split by chapters
-    # Pattern looks for Chapter, CHAPTER, Chap., etc followed by numbers
+def segment_narrative(narrative_text: str, target_chunk_size: int = 1500) -> List[Dict]:    
+    # Detect and split by chapters
     chapter_pattern = r'(?:^|\n)\s*(?:Chapter|CHAPTER|Chap\.?|CHAP\.?)\s*[0-9IVXivx]+'
     chapter_splits = re.split(chapter_pattern, narrative_text, flags=re.MULTILINE)
     
     chapters = []
     # If the first part is empty or prologue without "Chapter 1", handle it
-    # We'll just treat everything before the first explicit chapter split as "Chapter 0" or prologue
+    # We'll     just treat everything before the first explicit chapter split as "Chapter 0" or prologue
     # if it has substantial content.
     
     # re.split includes the separators if captured, but here we didn't capture groups in the split pattern itself
@@ -41,7 +29,7 @@ def segment_narrative(narrative_text: str, target_chunk_size: int = 1500) -> Lis
     if not chapters and narrative_text.strip():
         chapters.append({"chapter_id": 0, "text": narrative_text})
     
-    # Step 2: Within each chapter, split by paragraphs and build chunks
+    # Within each chapter, split by paragraphs and build chunks
     segments = []
     seg_id = 0
     

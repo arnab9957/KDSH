@@ -3,7 +3,6 @@ import os
 from typing import List, Dict
 import google.generativeai as genai
 
-# Initialize client - expects GEMINI_API_KEY in environment
 api_key = os.getenv("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
@@ -22,31 +21,30 @@ def decompose_backstory(backstory_text: str, model: str = "gemini-2.0-flash") ->
     """
     
     prompt = f"""
-    Given this hypothetical backstory, break it into atomic claims.
-    Each claim should be one independent fact or causal link.
+    Analyze the following hypothetical backstory and break it down into atomic, verifiable claims.
     
     BACKSTORY:
     \"\"\"{backstory_text}\"\"\"
     
-    Extract atomic claims as JSON list:
+    ### INSTRUCTIONS
+    Perform a **Chain of Thought** analysis before outputting the final JSON:
+    
+    1. **Identify Key Entities**: Who is involved? What are the key objects/locations?
+    2. **Temporal Order**: Arrange events in chronological order.
+    3. **Causal Logic**: Identify "X happened BECAUSE Y" relationships.
+    4. **Decomposition**: Split complex sentences into single facts (Atomic Claims).
+    
+    ### OUTPUT FORMAT
+    Return ONLY a JSON object containing the claims.
+    
     [
       {{
-        "claim": "Character grew up in poverty",
-        "type": "event",
-        "certainty": 0.9,
-        "causal_links": []
-      }},
-      {{
-        "claim": "Poverty caused obsession with wealth",
-        "type": "causal_link",
-        "certainty": 0.7,
-        "causal_links": ["grew_up_in_poverty"]
+        "claim": "Text of atomic fact",
+        "type": "event|trait|belief|motivation|causal_link",
+        "certainty": 0.0-1.0,
+        "reasoning": "Brief explanation of why this is a distinct claim"
       }}
     ]
-    
-    Types: event, trait, belief, motivation, causal_link
-    Dependencies: list of claim IDs (strings) this claim depends on. 
-    Use the 'claim' text itself or a short id if you generate one, but exact text matching is better for now.
     """
     
     try:

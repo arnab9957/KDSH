@@ -5,20 +5,6 @@ except ImportError:
     pathway_available = False
     print("Pathway not available. Using local fallback.")
 
-# from pathway.xpacks.llm import vector_store as vs 
-# Note: xpacks might not be available in all envs, or might change. 
-# Standard pathway vector store implementation usage:
-
-# Since we are running this likely as a script to process data, 
-# and not necessarily a persistent server for this hackathon context (unless required),
-# we can use a simpler approach or the standard xpack.
-# For this implementation, I will simulate the vector store behavior if xpacks are complex,
-# but ideally we use the xpack. 
-
-# Let's assume standard local vector index for simplicity if xpack fails, 
-# but I will write code for the xpack as requested by the guide.
-
-
 from typing import List, Dict, Any
 import google.generativeai as genai
 import json
@@ -57,24 +43,7 @@ def build_narrative_vector_store(segments: List[Dict], story_id: str):
             "doc_id": f"{story_id}_{seg['segment_id']}"
         })
 
-    # table = pw.debug.table_from_iterable(data_points)
-    # Using simple in-memory context for the hackathon script execution
-    
-    # If we want to use the VectorStoreServer, it usually runs as a service.
-    # For a batch processing script, we might want a lightweight embedded index.
-    # Pathway's KNN index can be used.
-    
-    # However, the guide specifically requested "Vector Store / Document Indexing".
-    # I will stick to the xpack if possible or fall back to a simple KNN.
-    
-    # Mocking or wrapping for the sake of this environment if we can't spin up a full server.
-    # Actually, let's use a local RAG approach with just sentence-transformers + KNN if Pathway server is too heavy.
-    # But I must use Pathway "meaningfully".
-    
-    # meaningful usage: Data ingestion -> Table -> Index.
-    
-    # meaningful usage: Data ingestion -> Table -> Index.
-    
+   
     if pathway_available:
         try:
             # 1. Define Schema

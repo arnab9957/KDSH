@@ -3,10 +3,8 @@ import os
 from typing import List, Dict, Any
 import google.generativeai as genai
 
-# Initialize client - expects GEMINI_API_KEY in environment
 api_key = os.getenv("GEMINI_API_KEY")
 if not api_key:
-    # Fallback or warning - though user was told to set it.
     pass
 genai.configure(api_key=api_key)
 

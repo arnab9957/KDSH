@@ -23,9 +23,6 @@ pw-env/
 cache/
 submission.csv
 data/*.txt
-# We usually keep the structure but ignore large data. 
-# Assuming csvs are small enough to be tracked or ignored based on preference. 
-# Ignoring them is safer for data privacy/size.
 data/*.csv
 *.pdf
 

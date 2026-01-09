@@ -3,41 +3,65 @@ import os
 from typing import List, Dict, Any
 import google.generativeai as genai
 
-# Initialize client - expects GEMINI_API_KEY in environment
+
 api_key = os.getenv("GEMINI_API_KEY")
 if api_key:
     genai.configure(api_key=api_key)
 
 JUDGMENT_PROMPT = """
-You are acting as a Consistency Judge for a novel.
-Your goal is to determine if a specific claim from a hypothetical backstory contradicts the established narrative.
+You are an expert Narrative Consistency Judge.
+Your task is to rigorously verify if a new BACKSTORY CLAIM logically fits within an ESTABLISHED NARRATIVE.
 
-CLAIM from Backstory:
-"{claim}"
+CLAIM: "{claim}"
 
-ESTABLISHED NARRATIVE EVIDENCE (Retrieved from novel):
+Available Information:
+1. **Evidence from Narrative**: 
 {evidence_text}
 
-CHARACTER CONSTRAINTS (Known facts about character):
+2. **Character Constraints**:
 {constraints_text}
 
-TASK:
-1. Analyze if the CLAIM explicitly conflicts with the EVIDENCE or CONSTRAINTS.
-2. Consider:
-   - Direct factual contradictions (e.g. Claim says "born in 1880", Evidence says "born in 1890")
-   - Character trait violations (e.g. Claim says "hated violence", Constraints say "war hero, loved battle")
-   - Timeline impossibilities (e.g. Claim says "died in Paris", Evidence has them alive in London later)
-   - Causal breaks (e.g. Claim implies X caused Y, but Evidence shows Z caused Y)
+---
 
-3. If consistent, output prediction 1. If contradictory, output prediction 0.
-4. Provide a confidence score (0.0 - 1.0).
-5. Provide a rationale explaining the judgment.
+### INSTRUCTIONS
 
-Return JSON:
+Perform a **Chain of Verification** before giving your final verdict. You must check the following dimensions explicitly:
+
+**Step 1: Timeline Verification**
+- Extract dates/ages from the CLAIM.
+- Extract dates/ages from the EVIDENCE.
+- *Check*: Are there chronological contradictions? (e.g., Claim says died in 1815, Evidence shows activity in 1820).
+
+**Step 2: Causal Consistency**
+- Analyze the cause-and-effect stated in the CLAIM.
+- *Check*: Do specific events in the EVIDENCE contradict this causality? (e.g., Claim says X caused Y, Evidence proves Z caused Y).
+
+**Step 3: Character & Fact Consistency**
+- Check names, relationships, and traits.
+- *Check*: Does the CLAIM contradict known biological or biographical facts? (e.g., Wrong parentage, wrong place of birth).
+
+**Step 4: Surface vs. Deep Check**
+- Ignore "vague plausibility". Look for **hard evidence** that makes the claim IMPOSSIBLE.
+- If the claim provides specific details (dates, names) that are NOT in the evidence, but also NOT contradicted, it is "Consistent".
+- Contradiction requires mutually exclusive facts.
+
+**Step 5: Final Verdict**
+- Prediction: 1 (Consistent) or 0 (Contradictory).
+- Confidence: 0.0 to 1.0.
+- Rationale: Summarize the SPECIFIC contradiction if one exists.
+
+---
+
+### OUTPUT FORMAT (JSON ONLY)
 {{
-  "prediction": 1 or 0,
-  "confidence": 0.95,
-  "rationale": "The claim states... however evidence shows..."
+  "step_by_step_analysis": {{
+     "timeline_check": "...",
+     "causal_check": "...",
+     "fact_check": "..."
+  }},
+  "prediction": 0 or 1,
+  "confidence": 0.0-1.0,
+  "rationale": "Clear explanation of the contradiction or confirmation of consistency."
 }}
 """
 

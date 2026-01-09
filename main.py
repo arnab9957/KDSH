@@ -161,27 +161,23 @@ def main():
     target_file = DATA_DIR / ("test.csv" if args.test else "train.csv")
     df = pd.read_csv(target_file)
     
-    if not args.test:
-        # subset for training verification
-        df = df.head(3) 
-    
     # Load existing submission if it exists to resume
     processed_ids = set()
     results = []
-    output_file = "submission.csv"
     
-    if args.test and Path(output_file).exists():
+    # helper to name output
+    output_filename = "submission.csv" if args.test else "train_submission.csv"
+    output_path = Path(output_filename)
+
+    if output_path.exists():
         try:
-            existing_df = pd.read_csv(output_file)
+            existing_df = pd.read_csv(output_path)
             if "prediction" in existing_df.columns and "id" in existing_df.columns:
-                # Check if it has valid data (not the previous error logs starting with 0, "Pipeline Error")
-                # We can check if rationale looks like real text or error
-                # For now, just trust existing IDs if they seem valid
                 processed_ids = set(existing_df["id"].tolist())
                 results = existing_df.to_dict("records")
-                print(f"Resuming from {len(results)} already processed items.")
+                print(f"Resuming from {len(results)} already processed items in {output_filename}.")
         except Exception as e:
-            print(f"Could not read existing submission, starting fresh: {e}")
+            print(f"Could not read existing {output_filename}, starting fresh: {e}")
 
     for _, row in df.iterrows():
         if row["id"] in processed_ids:
@@ -193,14 +189,12 @@ def main():
         print(f"ID {row['id']}: Pred={res['prediction']}")
         
         # Incremental save
-        if args.test:
-             pd.DataFrame(results).to_csv(output_file, index=False)
+        pd.DataFrame(results).to_csv(output_filename, index=False)
 
     # Final Save
-    if args.test:
-        sub_df = pd.DataFrame(results)
-        sub_df.to_csv("submission.csv", index=False)
-        print("Submission saved to submission.csv")
+    sub_df = pd.DataFrame(results)
+    sub_df.to_csv(output_filename, index=False)
+    print(f"Submission saved to {output_filename}")
 
 if __name__ == "__main__":
     main()

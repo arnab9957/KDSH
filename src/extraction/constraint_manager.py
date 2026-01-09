@@ -1,12 +1,62 @@
 import numpy as np
+import os
+import json
 from typing import List, Dict
 from sentence_transformers import SentenceTransformer
 from sklearn.cluster import AgglomerativeClustering
 import copy
+import google.generativeai as genai
+
+# ... (rest of imports setup is fine, just wanted to add json)
+
+
+
+# Setup LLM
+api_key = os.getenv("GEMINI_API_KEY")
+if api_key:
+    genai.configure(api_key=api_key)
 
 # Initialize embedding model (global to avoid reloading)
 # In production, this might be loaded in a singleton or passed around
 embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+
+def canonicalize_cluster_llm(descriptions: List[str], model_name: str = "gemini-2.0-flash") -> str:
+    """
+    Use LLM to find the single best canonical representation of a cluster of facts.
+    """
+    if not descriptions:
+        return ""
+    if len(descriptions) == 1:
+        return descriptions[0]
+        
+    # Heuristic fallback if list is huge to avoid context limit?
+    # For now, assume cluster < 50 items.
+    
+    unique_descs = list(set(descriptions))
+    if len(unique_descs) == 1:
+        return unique_descs[0]
+
+    prompt = f"""
+    You are merging similar facts about a character into a single canonical statement.
+    
+    FACTS:
+    {json.dumps(unique_descs, indent=2)}
+    
+    TASK:
+    Create ONE concise, accurate sentence that captures the common core of these facts.
+    Preserve specific details (dates, names) if they are consistent.
+    If they contradict, note the conflict or choose the most specific one.
+    
+    Canonical Statement:
+    """
+    
+    try:
+        model = genai.GenerativeModel(model_name)
+        response = model.generate_content(prompt)
+        return response.text.strip()
+    except Exception as e:
+        # Fallback to longest
+        return max(unique_descs, key=len)
 
 def cluster_and_canonicalize(descriptions: List[str], threshold: float = 0.75) -> Dict[int, List[str]]:
     """
@@ -116,19 +166,11 @@ def merge_constraints(facts_per_segment: List[Dict]) -> Dict:
         clusters = cluster_and_canonicalize(descriptions)
         
         for cluster_id, cluster_descs in clusters.items():
-            # Find canonical name (longest or most frequent? Using longest usually preserves detail)
-            canonical_name = max(cluster_descs, key=len)
+            # Find canonical name using LLM
+            canonical_name = canonicalize_cluster_llm(cluster_descs)
             
             # Gather all facts in this cluster
             cluster_facts = []
-            # We need to find the original fact objects.
-            # Since clustering preserves order relative to input 'descriptions', we can map back.
-            # But we filtered empty descriptions, so indices match 'all_descriptions' list.
-            
-            # Find indices of descriptions in this cluster
-            # Note: A description might appear multiple times efficiently? 
-            # We iterate through the cluster_descs and find their indices in all_descriptions
-            # This is slightly inefficient if duplicates exist but fine for <1000 items
             
             current_cluster_indices = []
             for i, desc in enumerate(all_descriptions[category]):

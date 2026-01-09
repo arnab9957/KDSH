@@ -6,3 +6,5 @@ tqdm
 python-dotenv
 sentence-transformers
 scikit-learn
+pytest
+torch
