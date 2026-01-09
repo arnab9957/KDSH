@@ -166,8 +166,11 @@ def main():
     results = []
     
     # helper to name output
+    RESULTS_DIR = Path("results")
+    RESULTS_DIR.mkdir(exist_ok=True)
+    
     output_filename = "submission.csv" if args.test else "train_submission.csv"
-    output_path = Path(output_filename)
+    output_path = RESULTS_DIR / output_filename
 
     if output_path.exists():
         try:
@@ -189,12 +192,12 @@ def main():
         print(f"ID {row['id']}: Pred={res['prediction']}")
         
         # Incremental save
-        pd.DataFrame(results).to_csv(output_filename, index=False)
+        pd.DataFrame(results).to_csv(output_path, index=False)
 
     # Final Save
     sub_df = pd.DataFrame(results)
-    sub_df.to_csv(output_filename, index=False)
-    print(f"Submission saved to {output_filename}")
+    sub_df.to_csv(output_path, index=False)
+    print(f"Submission saved to {output_path}")
 
 if __name__ == "__main__":
     main()
