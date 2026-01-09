@@ -54,7 +54,11 @@ def build_narrative_vector_store(segments: List[Dict], story_id: str):
                 doc_id: str
 
             # 2. Ingest Data (Batch from list)
-            table = pw.debug.table_from_iterable(data_points, schema=NarrativeSegmentSchema)
+            # Inspection showed pw.debug.table_from_rows exists.
+            table = pw.debug.table_from_rows(
+                data_points,
+                schema=NarrativeSegmentSchema
+            )
             
             # 3. Build Vector Index using Pathway Xpack
             from pathway.xpacks.llm import vector_store
