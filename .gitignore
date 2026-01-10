@@ -23,7 +23,6 @@ pw-env/
 cache/
 data/*.txt
 data/*.csv
-*.pdf
 
 # Docker
 .dockerignore
