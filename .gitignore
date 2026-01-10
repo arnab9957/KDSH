@@ -21,7 +21,6 @@ pw-env/
 
 # Project Specific
 cache/
-results.csv
 data/*.txt
 data/*.csv
 *.pdf
