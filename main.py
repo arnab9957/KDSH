@@ -73,15 +73,8 @@ def process_stage_1(book_name, character_name, force_recompute=False):
     
     print(f"Found {len(relevant_segments)} relevant segments out of {len(segments)}")
     
-    # Extract facts (Limit to subset for testing/hackathon speed if needed)
-    # For Prod: Run all. For now: Run max 20 relevant segments to save time/cost?
-    # User didn't specify strict limit, but 100k words is huge.
-    # We'll process a chunk.
-    
     extracted_facts = []
-    # Optimization: Sort by relevance or spread?
-    # Just take first 20 relevant for now to verify pipeline works, then maybe expand.
-    # Or efficient sampling.
+
     
     # NOTE: Validating with user about cost? 
     # I will stick to a reasonable number, e.g., 15 segments distributed across the book.
@@ -169,7 +162,7 @@ def main():
     RESULTS_DIR = Path("results")
     RESULTS_DIR.mkdir(exist_ok=True)
     
-    output_filename = "submission.csv" if args.test else "train_submission.csv"
+    output_filename = "results.csv" if args.test else "train_results.csv"
     output_path = RESULTS_DIR / output_filename
 
     if output_path.exists():
@@ -197,7 +190,7 @@ def main():
     # Final Save
     sub_df = pd.DataFrame(results)
     sub_df.to_csv(output_path, index=False)
-    print(f"Submission saved to {output_path}")
+    print(f"Results saved to {output_path}")
 
 if __name__ == "__main__":
     main()

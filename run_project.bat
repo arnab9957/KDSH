@@ -34,6 +34,6 @@ docker-compose up --build
 echo.
 echo ==========================================================
 echo   Process Complete.
-echo   Check results/submission.csv for results.
+echo   Check results/results.csv for results.
 echo ==========================================================
 pause

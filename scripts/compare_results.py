@@ -69,10 +69,10 @@ def compare(old_file, new_file):
     print(f"  Rationales Changed:  {changed_rationales} / {len(common_ids)}")
 
 if __name__ == "__main__":    
-    old_path = "past_results/submission.csv"
+    old_path = "past_results/results.csv"
     if not os.path.exists(old_path):
-        old_path = "submission_local_backup.csv" 
+        old_path = "results_local_backup.csv" 
     
-    new_path = "results/submission.csv"
+    new_path = "results/results.csv"
     
     compare(old_path, new_path)

@@ -126,7 +126,7 @@ narrative-consistency-reasoning/
 The easiest way to run the project is using the automated script:
 1.  Ensure **Docker Desktop** is running.
 2.  Double-click `run_project.bat` (or run `./run_project.bat` in terminal).
-3.  The script will verify your environment, build the container, and save results to `results/submission.csv`.
+3.  The script will verify your environment, build the container, and save results to `results/results.csv`.
 
 ### Option 1: Docker (Recommended)
 
@@ -157,9 +157,9 @@ docker-compose run narrative-consistency python -u main.py --train
 
 **Step 3: Verify Output**
 ```bash
-# Check submission.csv
-ls -lh submission.csv
-head -5 submission.csv
+# Check results.csv
+ls -lh results.csv
+head -5 results.csv
 ```
 
 ### Option 2: Local Installation
@@ -273,7 +273,7 @@ Novel (100k+ words)              Hypothetical Backstory
                        │
                        ▼
             ┌──────────────────────┐
-            │ submission.csv       │
+            │ results.csv       │
             │ (id, pred, rationale)│
             └──────────────────────┘
 ```
@@ -567,7 +567,7 @@ def judge_consistency(claim, evidence, constraints, character_timeline):
 - ✅ Robust (catches subtle contradictions)
 - ✅ Distinguishes local vs. global consistency
 
-**Output** (`submission.csv`):
+**Output** (`results.csv`):
 ```csv
 id,prediction,rationale
 1,1,PASS: All checks passed. Backstory aligns with character arc.
@@ -701,7 +701,7 @@ python main.py --test --batch-size 1
 
 ## 📊 Output Format
 
-### submission.csv
+### results.csv
 
 ```csv
 id,prediction,rationale
